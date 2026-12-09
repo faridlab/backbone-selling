@@ -7,6 +7,20 @@ the date the change was applied.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-10
+
+### Changed
+
+- The generated code is regenerated with metaphor-schema 0.45.1. This changes the public API:
+  an entity's `new` takes the current time (`now`) instead of reading the clock, builders build with
+  `build_at(now)`, and the database row mapping of each entity moved out of `domain` into
+  `infrastructure/persistence/entity_io`.
+- Generated handlers answer 503 when the database is unavailable instead of 500, and a generic
+  write refuses a row it cannot serialise with `row_unreadable`.
+- Requires backbone-core, backbone-orm and backbone-outbox 3.21.0.
+- The hand-written repositories are declared in `infrastructure/persistence/mod.ext.rs`, because the
+  generated index no longer declares hand-owned files.
+
 ## [0.22.0] - 2026-12-09
 
 ### Changed

@@ -1,19 +1,27 @@
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
-use uuid::Uuid;
-use rust_decimal::Decimal;
 use super::AuditMetadata;
+use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-/// Strongly-typed ID for SalesPersonAllocation
+/// Strongly-typed ID for `SalesPersonAllocation`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct SalesPersonAllocationId(pub Uuid);
 
 impl SalesPersonAllocationId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for SalesPersonAllocationId {
@@ -30,23 +38,31 @@ impl std::str::FromStr for SalesPersonAllocationId {
 }
 
 impl From<Uuid> for SalesPersonAllocationId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<SalesPersonAllocationId> for Uuid {
-    fn from(id: SalesPersonAllocationId) -> Self { id.0 }
+    fn from(id: SalesPersonAllocationId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for SalesPersonAllocationId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for SalesPersonAllocationId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SalesPersonAllocation {
     pub id: Uuid,
     pub order_id: Uuid,
@@ -54,17 +70,18 @@ pub struct SalesPersonAllocation {
     pub sales_team_id: Option<Uuid>,
     pub allocated_pct: Decimal,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl SalesPersonAllocation {
-    /// Create a builder for SalesPersonAllocation
+    /// Create a builder for `SalesPersonAllocation`
+    #[must_use]
     pub fn builder() -> SalesPersonAllocationBuilder {
         <SalesPersonAllocationBuilder as Default>::default()
     }
 
-    /// Create a new SalesPersonAllocation with required fields
+    /// Create a new `SalesPersonAllocation` with required fields
+    #[must_use]
     pub fn new(order_id: Uuid, sales_person_id: Uuid, allocated_pct: Decimal) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -77,61 +94,71 @@ impl SalesPersonAllocation {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> SalesPersonAllocationId {
         SalesPersonAllocationId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the sales_team_id field (chainable)
+    /// Set the `sales_team_id` field (chainable)
+    #[must_use]
     pub fn with_sales_team_id(mut self, value: Uuid) -> Self {
         self.sales_team_id = Some(value);
         self
@@ -146,22 +173,29 @@ impl SalesPersonAllocation {
         for (key, value) in fields {
             match key.as_str() {
                 "order_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.order_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.order_id = v;
+                    }
                 }
                 "sales_person_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sales_person_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sales_person_id = v;
+                    }
                 }
                 "sales_team_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sales_team_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sales_team_id = v;
+                    }
                 }
                 "allocated_pct" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.allocated_pct = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.allocated_pct = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for SalesPersonAllocation {
@@ -188,8 +222,8 @@ impl backbone_core::PersistentEntity for SalesPersonAllocation {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -225,14 +259,17 @@ impl backbone_orm::EntityRepoMeta for SalesPersonAllocation {
         &[]
     }
     fn relations() -> &'static [(&'static str, &'static str, &'static str)] {
-        &[("order", "sales_orders", "orderId"), ("salesTeam", "sales_teams", "salesTeamId")]
+        &[
+            ("order", "sales_orders", "orderId"),
+            ("salesTeam", "sales_teams", "salesTeamId"),
+        ]
     }
 }
 
-/// Builder for SalesPersonAllocation entity
+/// Builder for the `SalesPersonAllocation` entity
 ///
-/// Provides a fluent API for constructing SalesPersonAllocation instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `SalesPersonAllocation` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct SalesPersonAllocationBuilder {
     order_id: Option<Uuid>,
@@ -242,37 +279,49 @@ pub struct SalesPersonAllocationBuilder {
 }
 
 impl SalesPersonAllocationBuilder {
-    /// Set the order_id field (required)
+    /// Set the `order_id` field (required)
+    #[must_use]
     pub fn order_id(mut self, value: Uuid) -> Self {
         self.order_id = Some(value);
         self
     }
 
-    /// Set the sales_person_id field (required)
+    /// Set the `sales_person_id` field (required)
+    #[must_use]
     pub fn sales_person_id(mut self, value: Uuid) -> Self {
         self.sales_person_id = Some(value);
         self
     }
 
-    /// Set the sales_team_id field (optional)
+    /// Set the `sales_team_id` field (optional)
+    #[must_use]
     pub fn sales_team_id(mut self, value: Uuid) -> Self {
         self.sales_team_id = Some(value);
         self
     }
 
-    /// Set the allocated_pct field (required)
+    /// Set the `allocated_pct` field (required)
+    #[must_use]
     pub fn allocated_pct(mut self, value: Decimal) -> Self {
         self.allocated_pct = Some(value);
         self
     }
 
-    /// Build the SalesPersonAllocation entity
+    /// Build the `SalesPersonAllocation` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<SalesPersonAllocation, String> {
-        let order_id = self.order_id.ok_or_else(|| "order_id is required".to_string())?;
-        let sales_person_id = self.sales_person_id.ok_or_else(|| "sales_person_id is required".to_string())?;
-        let allocated_pct = self.allocated_pct.ok_or_else(|| "allocated_pct is required".to_string())?;
+        let order_id = self
+            .order_id
+            .ok_or_else(|| "order_id is required".to_string())?;
+        let sales_person_id = self
+            .sales_person_id
+            .ok_or_else(|| "sales_person_id is required".to_string())?;
+        let allocated_pct = self
+            .allocated_pct
+            .ok_or_else(|| "allocated_pct is required".to_string())?;
 
         Ok(SalesPersonAllocation {
             id: Uuid::new_v4(),

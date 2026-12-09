@@ -1,18 +1,26 @@
+use super::AuditMetadata;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
-use super::AuditMetadata;
 
-/// Strongly-typed ID for DeliveryCarrier
+/// Strongly-typed ID for `DeliveryCarrier`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct DeliveryCarrierId(pub Uuid);
 
 impl DeliveryCarrierId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for DeliveryCarrierId {
@@ -29,40 +37,49 @@ impl std::str::FromStr for DeliveryCarrierId {
 }
 
 impl From<Uuid> for DeliveryCarrierId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<DeliveryCarrierId> for Uuid {
-    fn from(id: DeliveryCarrierId) -> Self { id.0 }
+    fn from(id: DeliveryCarrierId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for DeliveryCarrierId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for DeliveryCarrierId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeliveryCarrier {
     pub id: Uuid,
     pub name: String,
     pub active: bool,
     pub tracking_url_template: Option<String>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl DeliveryCarrier {
-    /// Create a builder for DeliveryCarrier
+    /// Create a builder for `DeliveryCarrier`
+    #[must_use]
     pub fn builder() -> DeliveryCarrierBuilder {
         <DeliveryCarrierBuilder as Default>::default()
     }
 
-    /// Create a new DeliveryCarrier with required fields
+    /// Create a new `DeliveryCarrier` with required fields
+    #[must_use]
     pub fn new(name: String, active: bool) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -74,61 +91,71 @@ impl DeliveryCarrier {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> DeliveryCarrierId {
         DeliveryCarrierId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the tracking_url_template field (chainable)
+    /// Set the `tracking_url_template` field (chainable)
+    #[must_use]
     pub fn with_tracking_url_template(mut self, value: String) -> Self {
         self.tracking_url_template = Some(value);
         self
@@ -143,19 +170,24 @@ impl DeliveryCarrier {
         for (key, value) in fields {
             match key.as_str() {
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "active" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.active = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.active = v;
+                    }
                 }
                 "tracking_url_template" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.tracking_url_template = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.tracking_url_template = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for DeliveryCarrier {
@@ -175,8 +207,8 @@ impl backbone_core::PersistentEntity for DeliveryCarrier {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -210,10 +242,10 @@ impl backbone_orm::EntityRepoMeta for DeliveryCarrier {
     }
 }
 
-/// Builder for DeliveryCarrier entity
+/// Builder for the `DeliveryCarrier` entity
 ///
-/// Provides a fluent API for constructing DeliveryCarrier instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `DeliveryCarrier` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct DeliveryCarrierBuilder {
     name: Option<String>,
@@ -222,27 +254,32 @@ pub struct DeliveryCarrierBuilder {
 }
 
 impl DeliveryCarrierBuilder {
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the active field (default: `true`)
+    /// Set the `active` field (default: `true`)
+    #[must_use]
     pub fn active(mut self, value: bool) -> Self {
         self.active = Some(value);
         self
     }
 
-    /// Set the tracking_url_template field (optional)
+    /// Set the `tracking_url_template` field (optional)
+    #[must_use]
     pub fn tracking_url_template(mut self, value: String) -> Self {
         self.tracking_url_template = Some(value);
         self
     }
 
-    /// Build the DeliveryCarrier entity
+    /// Build the `DeliveryCarrier` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<DeliveryCarrier, String> {
         let name = self.name.ok_or_else(|| "name is required".to_string())?;
 

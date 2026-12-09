@@ -4,34 +4,21 @@
 //!
 //! Uses backbone-orm's `DatabaseOperations<T>` trait.
 
-mod delivery_carrier_repository;
-mod expense_reinvoice_link_repository;
-mod quotation_repository;
-mod quotation_item_repository;
-mod quotation_template_repository;
-mod sales_order_repository;
-mod sales_order_item_repository;
-mod sales_team_repository;
+mod entity_io;
+
 mod sales_person_allocation_repository;
+mod sales_team_repository;
 
 // Custom persistence modules
 
 // Re-exports
-pub use delivery_carrier_repository::DeliveryCarrierRepository;
-pub use expense_reinvoice_link_repository::ExpenseReinvoiceLinkRepository;
-pub use quotation_repository::QuotationRepository;
-pub use quotation_item_repository::QuotationItemRepository;
-pub use quotation_template_repository::QuotationTemplateRepository;
-pub use sales_order_repository::SalesOrderRepository;
-pub use sales_order_item_repository::SalesOrderItemRepository;
-pub use sales_team_repository::SalesTeamRepository;
 pub use sales_person_allocation_repository::SalesPersonAllocationRepository;
+pub use sales_team_repository::SalesTeamRepository;
 
 // Re-export backbone-orm types
 pub use backbone_orm::repository::{
-    DatabaseOperations, PostgresRepository,
-    PaginationParams, PaginationInfo, PaginatedResult,
-    FilterParams, FilterCondition, SortParams, SortDirection,
+    DatabaseOperations, FilterCondition, FilterParams, PaginatedResult, PaginationInfo,
+    PaginationParams, PostgresRepository, SortDirection, SortParams,
 };
 
 // Re-export custom persistence types

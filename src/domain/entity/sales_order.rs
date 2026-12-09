@@ -1,21 +1,29 @@
-use chrono::{DateTime, Utc, NaiveDate};
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
-use uuid::Uuid;
+use chrono::{DateTime, NaiveDate, Utc};
 use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-use super::SalesOrderStatus;
 use super::AuditMetadata;
+use super::SalesOrderStatus;
 
-/// Strongly-typed ID for SalesOrder
+/// Strongly-typed ID for `SalesOrder`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct SalesOrderId(pub Uuid);
 
 impl SalesOrderId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for SalesOrderId {
@@ -32,23 +40,31 @@ impl std::str::FromStr for SalesOrderId {
 }
 
 impl From<Uuid> for SalesOrderId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<SalesOrderId> for Uuid {
-    fn from(id: SalesOrderId) -> Self { id.0 }
+    fn from(id: SalesOrderId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for SalesOrderId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for SalesOrderId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SalesOrder {
     pub id: Uuid,
     pub order_number: String,
@@ -67,18 +83,33 @@ pub struct SalesOrder {
     pub total: Decimal,
     pub notes: Option<String>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl SalesOrder {
-    /// Create a builder for SalesOrder
+    /// Create a builder for `SalesOrder`
+    #[must_use]
     pub fn builder() -> SalesOrderBuilder {
         <SalesOrderBuilder as Default>::default()
     }
 
-    /// Create a new SalesOrder with required fields
-    pub fn new(order_number: String, customer_id: Uuid, status: SalesOrderStatus, order_date: NaiveDate, currency: String, subtotal: Decimal, tax_rate: Decimal, tax_amount: Decimal, total: Decimal) -> Self {
+    /// Create a new `SalesOrder` with required fields
+    #[must_use]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one parameter per required column; use builder() for a wide entity"
+    )]
+    pub fn new(
+        order_number: String,
+        customer_id: Uuid,
+        status: SalesOrderStatus,
+        order_date: NaiveDate,
+        currency: String,
+        subtotal: Decimal,
+        tax_rate: Decimal,
+        tax_amount: Decimal,
+        total: Decimal,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             order_number,
@@ -101,96 +132,112 @@ impl SalesOrder {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> SalesOrderId {
         SalesOrderId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &SalesOrderStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the quotation_id field (chainable)
+    /// Set the `quotation_id` field (chainable)
+    #[must_use]
     pub fn with_quotation_id(mut self, value: Uuid) -> Self {
         self.quotation_id = Some(value);
         self
     }
 
-    /// Set the delivery_carrier_id field (chainable)
+    /// Set the `delivery_carrier_id` field (chainable)
+    #[must_use]
     pub fn with_delivery_carrier_id(mut self, value: Uuid) -> Self {
         self.delivery_carrier_id = Some(value);
         self
     }
 
-    /// Set the tracking_ref field (chainable)
+    /// Set the `tracking_ref` field (chainable)
+    #[must_use]
     pub fn with_tracking_ref(mut self, value: String) -> Self {
         self.tracking_ref = Some(value);
         self
     }
 
-    /// Set the branch_id field (chainable)
+    /// Set the `branch_id` field (chainable)
+    #[must_use]
     pub fn with_branch_id(mut self, value: Uuid) -> Self {
         self.branch_id = Some(value);
         self
     }
 
-    /// Set the delivery_date field (chainable)
+    /// Set the `delivery_date` field (chainable)
+    #[must_use]
     pub fn with_delivery_date(mut self, value: NaiveDate) -> Self {
         self.delivery_date = Some(value);
         self
     }
 
-    /// Set the notes field (chainable)
+    /// Set the `notes` field (chainable)
+    #[must_use]
     pub fn with_notes(mut self, value: String) -> Self {
         self.notes = Some(value);
         self
@@ -205,55 +252,84 @@ impl SalesOrder {
         for (key, value) in fields {
             match key.as_str() {
                 "order_number" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.order_number = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.order_number = v;
+                    }
                 }
                 "quotation_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.quotation_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.quotation_id = v;
+                    }
                 }
                 "delivery_carrier_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.delivery_carrier_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.delivery_carrier_id = v;
+                    }
                 }
                 "tracking_ref" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.tracking_ref = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.tracking_ref = v;
+                    }
                 }
                 "branch_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.branch_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.branch_id = v;
+                    }
                 }
                 "customer_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.customer_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.customer_id = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 "order_date" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.order_date = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.order_date = v;
+                    }
                 }
                 "delivery_date" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.delivery_date = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.delivery_date = v;
+                    }
                 }
                 "currency" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.currency = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.currency = v;
+                    }
                 }
                 "subtotal" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.subtotal = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.subtotal = v;
+                    }
                 }
                 "tax_rate" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.tax_rate = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.tax_rate = v;
+                    }
                 }
                 "tax_amount" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.tax_amount = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.tax_amount = v;
+                    }
                 }
                 "total" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.total = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.total = v;
+                    }
                 }
                 "notes" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.notes = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.notes = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for SalesOrder {
@@ -283,8 +359,8 @@ impl backbone_core::PersistentEntity for SalesOrder {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -324,14 +400,17 @@ impl backbone_orm::EntityRepoMeta for SalesOrder {
         &["order_number", "currency"]
     }
     fn relations() -> &'static [(&'static str, &'static str, &'static str)] {
-        &[("quotation", "quotations", "quotationId"), ("deliveryCarrier", "delivery_carriers", "deliveryCarrierId")]
+        &[
+            ("quotation", "quotations", "quotationId"),
+            ("deliveryCarrier", "delivery_carriers", "deliveryCarrierId"),
+        ]
     }
 }
 
-/// Builder for SalesOrder entity
+/// Builder for the `SalesOrder` entity
 ///
-/// Provides a fluent API for constructing SalesOrder instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `SalesOrder` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct SalesOrderBuilder {
     order_number: Option<String>,
@@ -352,103 +431,126 @@ pub struct SalesOrderBuilder {
 }
 
 impl SalesOrderBuilder {
-    /// Set the order_number field (required)
+    /// Set the `order_number` field (required)
+    #[must_use]
     pub fn order_number(mut self, value: String) -> Self {
         self.order_number = Some(value);
         self
     }
 
-    /// Set the quotation_id field (optional)
+    /// Set the `quotation_id` field (optional)
+    #[must_use]
     pub fn quotation_id(mut self, value: Uuid) -> Self {
         self.quotation_id = Some(value);
         self
     }
 
-    /// Set the delivery_carrier_id field (optional)
+    /// Set the `delivery_carrier_id` field (optional)
+    #[must_use]
     pub fn delivery_carrier_id(mut self, value: Uuid) -> Self {
         self.delivery_carrier_id = Some(value);
         self
     }
 
-    /// Set the tracking_ref field (optional)
+    /// Set the `tracking_ref` field (optional)
+    #[must_use]
     pub fn tracking_ref(mut self, value: String) -> Self {
         self.tracking_ref = Some(value);
         self
     }
 
-    /// Set the branch_id field (optional)
+    /// Set the `branch_id` field (optional)
+    #[must_use]
     pub fn branch_id(mut self, value: Uuid) -> Self {
         self.branch_id = Some(value);
         self
     }
 
-    /// Set the customer_id field (required)
+    /// Set the `customer_id` field (required)
+    #[must_use]
     pub fn customer_id(mut self, value: Uuid) -> Self {
         self.customer_id = Some(value);
         self
     }
 
-    /// Set the status field (default: `SalesOrderStatus::default()`)
+    /// Set the `status` field (default: `SalesOrderStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: SalesOrderStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Set the order_date field (required)
+    /// Set the `order_date` field (required)
+    #[must_use]
     pub fn order_date(mut self, value: NaiveDate) -> Self {
         self.order_date = Some(value);
         self
     }
 
-    /// Set the delivery_date field (optional)
+    /// Set the `delivery_date` field (optional)
+    #[must_use]
     pub fn delivery_date(mut self, value: NaiveDate) -> Self {
         self.delivery_date = Some(value);
         self
     }
 
-    /// Set the currency field (default: `"IDR".to_string()`)
+    /// Set the `currency` field (default: `"IDR".to_string()`)
+    #[must_use]
     pub fn currency(mut self, value: String) -> Self {
         self.currency = Some(value);
         self
     }
 
-    /// Set the subtotal field (default: `Decimal::from(0)`)
+    /// Set the `subtotal` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn subtotal(mut self, value: Decimal) -> Self {
         self.subtotal = Some(value);
         self
     }
 
-    /// Set the tax_rate field (default: `Decimal::from(0)`)
+    /// Set the `tax_rate` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn tax_rate(mut self, value: Decimal) -> Self {
         self.tax_rate = Some(value);
         self
     }
 
-    /// Set the tax_amount field (default: `Decimal::from(0)`)
+    /// Set the `tax_amount` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn tax_amount(mut self, value: Decimal) -> Self {
         self.tax_amount = Some(value);
         self
     }
 
-    /// Set the total field (default: `Decimal::from(0)`)
+    /// Set the `total` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn total(mut self, value: Decimal) -> Self {
         self.total = Some(value);
         self
     }
 
-    /// Set the notes field (optional)
+    /// Set the `notes` field (optional)
+    #[must_use]
     pub fn notes(mut self, value: String) -> Self {
         self.notes = Some(value);
         self
     }
 
-    /// Build the SalesOrder entity
+    /// Build the `SalesOrder` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<SalesOrder, String> {
-        let order_number = self.order_number.ok_or_else(|| "order_number is required".to_string())?;
-        let customer_id = self.customer_id.ok_or_else(|| "customer_id is required".to_string())?;
-        let order_date = self.order_date.ok_or_else(|| "order_date is required".to_string())?;
+        let order_number = self
+            .order_number
+            .ok_or_else(|| "order_number is required".to_string())?;
+        let customer_id = self
+            .customer_id
+            .ok_or_else(|| "customer_id is required".to_string())?;
+        let order_date = self
+            .order_date
+            .ok_or_else(|| "order_date is required".to_string())?;
 
         Ok(SalesOrder {
             id: Uuid::new_v4(),
