@@ -484,7 +484,7 @@ impl SellingWriteService {
         }
         let lines = self.repos.quotation_items.list_for_conversion(&self.rpool(), quotation_id).await?;
 
-        let new_lines: Vec<NewLine> = lines.into_iter().map(|l| NewLine {
+        let new_lines = lines.into_iter().map(|l| -> Result<NewLine, SellingError> { Ok(NewLine {
             item_id: l.item_id,
             revenue_account_id: None,
             description: l.description,
@@ -493,9 +493,13 @@ impl SellingWriteService {
             line_discount: l.line_discount,
             // The quotation line's invoicing policy + downpayment flag are preserved verbatim —
             // conversion must never change the billing intent the offer committed to.
-            invoice_policy: l.invoice_policy.parse().ok(),
+            // A stored policy that no longer parses is enum drift between the database and
+            // this crate: refuse the conversion rather than drop the policy to the default.
+            invoice_policy: Some(
+                l.invoice_policy.parse().map_err(|e: String| SellingError::Db(sqlx::Error::Decode(e.into())))?,
+            ),
             is_downpayment: Some(l.is_downpayment),
-        }).collect();
+        }) }).collect::<Result<Vec<NewLine>, SellingError>>()?;
 
         let order_id = self.create_sales_order(NewSalesOrder {
             order_number,
