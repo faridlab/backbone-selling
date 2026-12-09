@@ -46,7 +46,9 @@ impl SellingEventSink for CreditWatchConsumer {
     fn publish(&self, event: SellingEvent) {
         if let SellingEvent::SalesOrderConfirmed(e) = event {
             if e.grand_total > self.limit {
-                self.breaches.lock().unwrap().push(CreditBreach {
+                // A push either lands whole or not at all, so a lock poisoned by another
+                // holder's panic still guards a valid list: recover it rather than panic here.
+                self.breaches.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(CreditBreach {
                     order_id: e.order_id,
                     customer_id: e.customer_id,
                     grand_total: e.grand_total,
