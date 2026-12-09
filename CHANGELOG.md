@@ -7,6 +7,21 @@ the date the change was applied.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-09
+
+### Changed
+
+- Converting a quotation now fails with a decode error when a line's stored invoice policy does not
+  parse. It used to drop the value silently, so the order fell back to the default billing intent
+  instead of what the offer committed to.
+- The credit-watch consumer recovers its breach list from a poisoned lock instead of panicking.
+- The crate forbids unsafe code.
+
+### Removed
+
+- The empty `src/application/dto/mod.rs` left by the retired generator. It was never declared in the
+  module tree.
+
 ## [0.14.2] - 2026-10-11
 
 ### Added
