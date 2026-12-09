@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "expense_reinvoice_state", rename_all = "snake_case")]
 pub enum ExpenseReinvoiceState {
+    #[default]
     Pending,
     Invoiced,
 }
@@ -29,13 +28,7 @@ impl FromStr for ExpenseReinvoiceState {
         match s.to_lowercase().as_str() {
             "pending" => Ok(Self::Pending),
             "invoiced" => Ok(Self::Invoiced),
-            _ => Err(format!("Unknown ExpenseReinvoiceState variant: {}", s)),
+            _ => Err(format!("Unknown ExpenseReinvoiceState variant: {s}")),
         }
-    }
-}
-
-impl Default for ExpenseReinvoiceState {
-    fn default() -> Self {
-        Self::Pending
     }
 }

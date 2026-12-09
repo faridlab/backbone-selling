@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "invoice_policy", rename_all = "snake_case")]
 pub enum InvoicePolicy {
+    #[default]
     Order,
     Delivery,
 }
@@ -29,13 +28,7 @@ impl FromStr for InvoicePolicy {
         match s.to_lowercase().as_str() {
             "order" => Ok(Self::Order),
             "delivery" => Ok(Self::Delivery),
-            _ => Err(format!("Unknown InvoicePolicy variant: {}", s)),
+            _ => Err(format!("Unknown InvoicePolicy variant: {s}")),
         }
-    }
-}
-
-impl Default for InvoicePolicy {
-    fn default() -> Self {
-        Self::Order
     }
 }

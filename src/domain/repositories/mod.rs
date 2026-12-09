@@ -5,69 +5,47 @@
 //! DDD Repository traits - define persistence contracts for aggregates.
 //! Implementations should be in the infrastructure layer.
 
-
 pub mod delivery_carrier_repository;
 pub mod expense_reinvoice_link_repository;
-pub mod quotation_repository;
 pub mod quotation_item_repository;
+pub mod quotation_repository;
 pub mod quotation_template_repository;
-pub mod sales_order_repository;
 pub mod sales_order_item_repository;
-pub mod sales_team_repository;
+pub mod sales_order_repository;
 pub mod sales_person_allocation_repository;
+pub mod sales_team_repository;
 
 // Re-exports
 pub use delivery_carrier_repository::{
+    DeliveryCarrierFilter, DeliveryCarrierPaginatedResult, DeliveryCarrierPaginationParams,
     DeliveryCarrierRepository,
-    DeliveryCarrierPaginationParams,
-    DeliveryCarrierPaginatedResult,
-    DeliveryCarrierFilter,
 };
 pub use expense_reinvoice_link_repository::{
-    ExpenseReinvoiceLinkRepository,
-    ExpenseReinvoiceLinkPaginationParams,
-    ExpenseReinvoiceLinkPaginatedResult,
-    ExpenseReinvoiceLinkFilter,
-};
-pub use quotation_repository::{
-    QuotationRepository,
-    QuotationPaginationParams,
-    QuotationPaginatedResult,
-    QuotationFilter,
+    ExpenseReinvoiceLinkFilter, ExpenseReinvoiceLinkPaginatedResult,
+    ExpenseReinvoiceLinkPaginationParams, ExpenseReinvoiceLinkRepository,
 };
 pub use quotation_item_repository::{
+    QuotationItemFilter, QuotationItemPaginatedResult, QuotationItemPaginationParams,
     QuotationItemRepository,
-    QuotationItemPaginationParams,
-    QuotationItemPaginatedResult,
-    QuotationItemFilter,
+};
+pub use quotation_repository::{
+    QuotationFilter, QuotationPaginatedResult, QuotationPaginationParams, QuotationRepository,
 };
 pub use quotation_template_repository::{
+    QuotationTemplateFilter, QuotationTemplatePaginatedResult, QuotationTemplatePaginationParams,
     QuotationTemplateRepository,
-    QuotationTemplatePaginationParams,
-    QuotationTemplatePaginatedResult,
-    QuotationTemplateFilter,
-};
-pub use sales_order_repository::{
-    SalesOrderRepository,
-    SalesOrderPaginationParams,
-    SalesOrderPaginatedResult,
-    SalesOrderFilter,
 };
 pub use sales_order_item_repository::{
+    SalesOrderItemFilter, SalesOrderItemPaginatedResult, SalesOrderItemPaginationParams,
     SalesOrderItemRepository,
-    SalesOrderItemPaginationParams,
-    SalesOrderItemPaginatedResult,
-    SalesOrderItemFilter,
 };
-pub use sales_team_repository::{
-    SalesTeamRepository,
-    SalesTeamPaginationParams,
-    SalesTeamPaginatedResult,
-    SalesTeamFilter,
+pub use sales_order_repository::{
+    SalesOrderFilter, SalesOrderPaginatedResult, SalesOrderPaginationParams, SalesOrderRepository,
 };
 pub use sales_person_allocation_repository::{
-    SalesPersonAllocationRepository,
-    SalesPersonAllocationPaginationParams,
-    SalesPersonAllocationPaginatedResult,
-    SalesPersonAllocationFilter,
+    SalesPersonAllocationFilter, SalesPersonAllocationPaginatedResult,
+    SalesPersonAllocationPaginationParams, SalesPersonAllocationRepository,
+};
+pub use sales_team_repository::{
+    SalesTeamFilter, SalesTeamPaginatedResult, SalesTeamPaginationParams, SalesTeamRepository,
 };

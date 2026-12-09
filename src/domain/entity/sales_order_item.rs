@@ -1,21 +1,29 @@
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
-use uuid::Uuid;
 use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-use super::InvoicePolicy;
 use super::AuditMetadata;
+use super::InvoicePolicy;
 
-/// Strongly-typed ID for SalesOrderItem
+/// Strongly-typed ID for `SalesOrderItem`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct SalesOrderItemId(pub Uuid);
 
 impl SalesOrderItemId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for SalesOrderItemId {
@@ -32,23 +40,31 @@ impl std::str::FromStr for SalesOrderItemId {
 }
 
 impl From<Uuid> for SalesOrderItemId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<SalesOrderItemId> for Uuid {
-    fn from(id: SalesOrderItemId) -> Self { id.0 }
+    fn from(id: SalesOrderItemId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for SalesOrderItemId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for SalesOrderItemId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SalesOrderItem {
     pub id: Uuid,
     pub order_id: Uuid,
@@ -66,18 +82,34 @@ pub struct SalesOrderItem {
     pub project_id: Option<Uuid>,
     pub task_id: Option<Uuid>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl SalesOrderItem {
-    /// Create a builder for SalesOrderItem
+    /// Create a builder for `SalesOrderItem`
+    #[must_use]
     pub fn builder() -> SalesOrderItemBuilder {
         <SalesOrderItemBuilder as Default>::default()
     }
 
-    /// Create a new SalesOrderItem with required fields
-    pub fn new(order_id: Uuid, item_id: Uuid, quantity: Decimal, unit_price: Decimal, line_discount: Decimal, line_amount: Decimal, billed_qty: Decimal, delivered_qty: Decimal, invoice_policy: InvoicePolicy, is_downpayment: bool) -> Self {
+    /// Create a new `SalesOrderItem` with required fields
+    #[must_use]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one parameter per required column; use builder() for a wide entity"
+    )]
+    pub fn new(
+        order_id: Uuid,
+        item_id: Uuid,
+        quantity: Decimal,
+        unit_price: Decimal,
+        line_discount: Decimal,
+        line_amount: Decimal,
+        billed_qty: Decimal,
+        delivered_qty: Decimal,
+        invoice_policy: InvoicePolicy,
+        is_downpayment: bool,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             order_id,
@@ -99,79 +131,92 @@ impl SalesOrderItem {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> SalesOrderItemId {
         SalesOrderItemId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the description field (chainable)
+    /// Set the `description` field (chainable)
+    #[must_use]
     pub fn with_description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
     }
 
-    /// Set the unit_cost field (chainable)
+    /// Set the `unit_cost` field (chainable)
+    #[must_use]
     pub fn with_unit_cost(mut self, value: Decimal) -> Self {
         self.unit_cost = Some(value);
         self
     }
 
-    /// Set the project_id field (chainable)
+    /// Set the `project_id` field (chainable)
+    #[must_use]
     pub fn with_project_id(mut self, value: Uuid) -> Self {
         self.project_id = Some(value);
         self
     }
 
-    /// Set the task_id field (chainable)
+    /// Set the `task_id` field (chainable)
+    #[must_use]
     pub fn with_task_id(mut self, value: Uuid) -> Self {
         self.task_id = Some(value);
         self
@@ -186,52 +231,79 @@ impl SalesOrderItem {
         for (key, value) in fields {
             match key.as_str() {
                 "order_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.order_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.order_id = v;
+                    }
                 }
                 "item_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.item_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.item_id = v;
+                    }
                 }
                 "description" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.description = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.description = v;
+                    }
                 }
                 "quantity" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.quantity = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.quantity = v;
+                    }
                 }
                 "unit_price" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.unit_price = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.unit_price = v;
+                    }
                 }
                 "line_discount" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.line_discount = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.line_discount = v;
+                    }
                 }
                 "line_amount" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.line_amount = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.line_amount = v;
+                    }
                 }
                 "unit_cost" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.unit_cost = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.unit_cost = v;
+                    }
                 }
                 "billed_qty" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.billed_qty = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.billed_qty = v;
+                    }
                 }
                 "delivered_qty" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.delivered_qty = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.delivered_qty = v;
+                    }
                 }
                 "invoice_policy" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.invoice_policy = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.invoice_policy = v;
+                    }
                 }
                 "is_downpayment" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_downpayment = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_downpayment = v;
+                    }
                 }
                 "project_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.project_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.project_id = v;
+                    }
                 }
                 "task_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.task_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.task_id = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for SalesOrderItem {
@@ -248,17 +320,19 @@ impl super::Entity for SalesOrderItem {
 
 impl backbone_core::PersistentEntity for SalesOrderItem {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("order_id", "selling.sales_orders", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "order_id",
+            "selling.sales_orders",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -300,10 +374,10 @@ impl backbone_orm::EntityRepoMeta for SalesOrderItem {
     }
 }
 
-/// Builder for SalesOrderItem entity
+/// Builder for the `SalesOrderItem` entity
 ///
-/// Provides a fluent API for constructing SalesOrderItem instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `SalesOrderItem` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct SalesOrderItemBuilder {
     order_id: Option<Uuid>,
@@ -323,98 +397,122 @@ pub struct SalesOrderItemBuilder {
 }
 
 impl SalesOrderItemBuilder {
-    /// Set the order_id field (required)
+    /// Set the `order_id` field (required)
+    #[must_use]
     pub fn order_id(mut self, value: Uuid) -> Self {
         self.order_id = Some(value);
         self
     }
 
-    /// Set the item_id field (required)
+    /// Set the `item_id` field (required)
+    #[must_use]
     pub fn item_id(mut self, value: Uuid) -> Self {
         self.item_id = Some(value);
         self
     }
 
-    /// Set the description field (optional)
+    /// Set the `description` field (optional)
+    #[must_use]
     pub fn description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
     }
 
-    /// Set the quantity field (required)
+    /// Set the `quantity` field (required)
+    #[must_use]
     pub fn quantity(mut self, value: Decimal) -> Self {
         self.quantity = Some(value);
         self
     }
 
-    /// Set the unit_price field (required)
+    /// Set the `unit_price` field (required)
+    #[must_use]
     pub fn unit_price(mut self, value: Decimal) -> Self {
         self.unit_price = Some(value);
         self
     }
 
-    /// Set the line_discount field (default: `Decimal::from(0)`)
+    /// Set the `line_discount` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn line_discount(mut self, value: Decimal) -> Self {
         self.line_discount = Some(value);
         self
     }
 
-    /// Set the line_amount field (default: `Decimal::from(0)`)
+    /// Set the `line_amount` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn line_amount(mut self, value: Decimal) -> Self {
         self.line_amount = Some(value);
         self
     }
 
-    /// Set the unit_cost field (optional)
+    /// Set the `unit_cost` field (optional)
+    #[must_use]
     pub fn unit_cost(mut self, value: Decimal) -> Self {
         self.unit_cost = Some(value);
         self
     }
 
-    /// Set the billed_qty field (default: `Decimal::from(0)`)
+    /// Set the `billed_qty` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn billed_qty(mut self, value: Decimal) -> Self {
         self.billed_qty = Some(value);
         self
     }
 
-    /// Set the delivered_qty field (default: `Decimal::from(0)`)
+    /// Set the `delivered_qty` field (default: `Decimal::from(0)`)
+    #[must_use]
     pub fn delivered_qty(mut self, value: Decimal) -> Self {
         self.delivered_qty = Some(value);
         self
     }
 
-    /// Set the invoice_policy field (default: `InvoicePolicy::default()`)
+    /// Set the `invoice_policy` field (default: `InvoicePolicy::default()`)
+    #[must_use]
     pub fn invoice_policy(mut self, value: InvoicePolicy) -> Self {
         self.invoice_policy = Some(value);
         self
     }
 
-    /// Set the is_downpayment field (default: `false`)
+    /// Set the `is_downpayment` field (default: `false`)
+    #[must_use]
     pub fn is_downpayment(mut self, value: bool) -> Self {
         self.is_downpayment = Some(value);
         self
     }
 
-    /// Set the project_id field (optional)
+    /// Set the `project_id` field (optional)
+    #[must_use]
     pub fn project_id(mut self, value: Uuid) -> Self {
         self.project_id = Some(value);
         self
     }
 
-    /// Set the task_id field (optional)
+    /// Set the `task_id` field (optional)
+    #[must_use]
     pub fn task_id(mut self, value: Uuid) -> Self {
         self.task_id = Some(value);
         self
     }
 
-    /// Build the SalesOrderItem entity
+    /// Build the `SalesOrderItem` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<SalesOrderItem, String> {
-        let order_id = self.order_id.ok_or_else(|| "order_id is required".to_string())?;
-        let item_id = self.item_id.ok_or_else(|| "item_id is required".to_string())?;
-        let quantity = self.quantity.ok_or_else(|| "quantity is required".to_string())?;
-        let unit_price = self.unit_price.ok_or_else(|| "unit_price is required".to_string())?;
+        let order_id = self
+            .order_id
+            .ok_or_else(|| "order_id is required".to_string())?;
+        let item_id = self
+            .item_id
+            .ok_or_else(|| "item_id is required".to_string())?;
+        let quantity = self
+            .quantity
+            .ok_or_else(|| "quantity is required".to_string())?;
+        let unit_price = self
+            .unit_price
+            .ok_or_else(|| "unit_price is required".to_string())?;
 
         Ok(SalesOrderItem {
             id: Uuid::new_v4(),

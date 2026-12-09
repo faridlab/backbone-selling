@@ -9,52 +9,56 @@ pub use error::{ServiceError, ServiceResult};
 
 pub mod delivery_carrier_service;
 pub mod expense_reinvoice_link_service;
-pub mod quotation_service;
 pub mod quotation_item_service;
+pub mod quotation_service;
 pub mod quotation_template_service;
-pub mod sales_order_service;
 pub mod sales_order_item_service;
-pub mod sales_team_service;
+pub mod sales_order_service;
 pub mod sales_person_allocation_service;
+pub mod sales_team_service;
 
-
-pub use delivery_carrier_service::DeliveryCarrierService;
-pub use expense_reinvoice_link_service::ExpenseReinvoiceLinkService;
-pub use quotation_service::QuotationService;
-pub use quotation_item_service::QuotationItemService;
-pub use quotation_template_service::QuotationTemplateService;
-pub use sales_order_service::SalesOrderService;
-pub use sales_order_item_service::SalesOrderItemService;
-pub use sales_team_service::SalesTeamService;
-pub use sales_person_allocation_service::SalesPersonAllocationService;
 pub use delivery_carrier_service::DeliveryCarrierRowRules;
+pub use delivery_carrier_service::DeliveryCarrierService;
 pub use expense_reinvoice_link_service::ExpenseReinvoiceLinkRowRules;
-pub use quotation_service::QuotationRowRules;
+pub use expense_reinvoice_link_service::ExpenseReinvoiceLinkService;
 pub use quotation_item_service::QuotationItemRowRules;
+pub use quotation_item_service::QuotationItemService;
+pub use quotation_service::QuotationRowRules;
+pub use quotation_service::QuotationService;
 pub use quotation_template_service::QuotationTemplateRowRules;
-pub use sales_order_service::SalesOrderRowRules;
+pub use quotation_template_service::QuotationTemplateService;
 pub use sales_order_item_service::SalesOrderItemRowRules;
-pub use sales_team_service::SalesTeamRowRules;
+pub use sales_order_item_service::SalesOrderItemService;
+pub use sales_order_service::SalesOrderRowRules;
+pub use sales_order_service::SalesOrderService;
 pub use sales_person_allocation_service::SalesPersonAllocationRowRules;
+pub use sales_person_allocation_service::SalesPersonAllocationService;
+pub use sales_team_service::SalesTeamRowRules;
+pub use sales_team_service::SalesTeamService;
 
 /// A `DeliveryCarrierService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_delivery_carrier_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::DeliveryCarrierRepository>,
 ) -> DeliveryCarrierService {
-    DeliveryCarrierService::with_repository(repository).with_guard(std::sync::Arc::new(DeliveryCarrierRowRules))
+    DeliveryCarrierService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(DeliveryCarrierRowRules))
 }
 
 /// A `ExpenseReinvoiceLinkService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_expense_reinvoice_link_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ExpenseReinvoiceLinkRepository>,
 ) -> ExpenseReinvoiceLinkService {
-    ExpenseReinvoiceLinkService::with_repository(repository).with_guard(std::sync::Arc::new(ExpenseReinvoiceLinkRowRules))
+    ExpenseReinvoiceLinkService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ExpenseReinvoiceLinkRowRules))
 }
 
 /// A `QuotationService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_quotation_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::QuotationRepository>,
 ) -> QuotationService {
@@ -63,38 +67,47 @@ pub fn build_quotation_service(
 
 /// A `QuotationItemService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_quotation_item_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::QuotationItemRepository>,
 ) -> QuotationItemService {
-    QuotationItemService::with_repository(repository).with_guard(std::sync::Arc::new(QuotationItemRowRules))
+    QuotationItemService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(QuotationItemRowRules))
 }
 
 /// A `QuotationTemplateService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_quotation_template_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::QuotationTemplateRepository>,
 ) -> QuotationTemplateService {
-    QuotationTemplateService::with_repository(repository).with_guard(std::sync::Arc::new(QuotationTemplateRowRules))
+    QuotationTemplateService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(QuotationTemplateRowRules))
 }
 
 /// A `SalesOrderService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_sales_order_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SalesOrderRepository>,
 ) -> SalesOrderService {
-    SalesOrderService::with_repository(repository).with_guard(std::sync::Arc::new(SalesOrderRowRules))
+    SalesOrderService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(SalesOrderRowRules))
 }
 
 /// A `SalesOrderItemService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_sales_order_item_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SalesOrderItemRepository>,
 ) -> SalesOrderItemService {
-    SalesOrderItemService::with_repository(repository).with_guard(std::sync::Arc::new(SalesOrderItemRowRules))
+    SalesOrderItemService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(SalesOrderItemRowRules))
 }
 
 /// A `SalesTeamService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_sales_team_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SalesTeamRepository>,
 ) -> SalesTeamService {
@@ -103,10 +116,12 @@ pub fn build_sales_team_service(
 
 /// A `SalesPersonAllocationService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_sales_person_allocation_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::SalesPersonAllocationRepository>,
 ) -> SalesPersonAllocationService {
-    SalesPersonAllocationService::with_repository(repository).with_guard(std::sync::Arc::new(SalesPersonAllocationRowRules))
+    SalesPersonAllocationService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(SalesPersonAllocationRowRules))
 }
 
 // This directory's extension (hand-written; ADR-0031).

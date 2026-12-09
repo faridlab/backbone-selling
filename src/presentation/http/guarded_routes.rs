@@ -33,7 +33,7 @@
 use std::sync::Arc;
 
 use axum::{
-    extract::{Path, Query, State}, http::StatusCode, middleware::from_fn_with_state,
+    extract::{Path, Query, State}, http::StatusCode,
     response::IntoResponse, routing::{get, patch, post}, Json, Router,
 };
 use backbone_auth::org::OrgContext;

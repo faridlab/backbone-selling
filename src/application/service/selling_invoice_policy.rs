@@ -41,8 +41,6 @@
 use rust_decimal::Decimal;
 use uuid::Uuid;
 
-use crate::infrastructure::persistence::InvoicePolicyOrderLineRow;
-
 use super::selling_write_service::{SellingError, SellingWriteService};
 
 /// The Rust mirror of the canonical SQL basis: `delivered_qty` for a delivery-policy line that is

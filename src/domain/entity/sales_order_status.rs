@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "sales_order_status", rename_all = "snake_case")]
 pub enum SalesOrderStatus {
+    #[default]
     Draft,
     ToDeliver,
     ToBill,
@@ -44,13 +43,7 @@ impl FromStr for SalesOrderStatus {
             "completed" => Ok(Self::Completed),
             "closed" => Ok(Self::Closed),
             "cancelled" => Ok(Self::Cancelled),
-            _ => Err(format!("Unknown SalesOrderStatus variant: {}", s)),
+            _ => Err(format!("Unknown SalesOrderStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for SalesOrderStatus {
-    fn default() -> Self {
-        Self::Draft
     }
 }
