@@ -10,6 +10,9 @@ exclude = [".claude/", ".github/", "graphify-out/"]
 [lib]
 path = "src/lib.rs"
 
+[lints.rust]
+unsafe_code = "forbid"
+
 [dependencies]
 # Framework by semver from crates.io (ADR-0030): the module stays publishable
 # and follows the framework's released line. 2.7.34+ carries the org-scope
