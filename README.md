@@ -68,6 +68,10 @@ metaphor migration run               # create the selling.* schema, 8 tables, tr
 metaphor dev test                    # unit + golden + seam + probe oracle
 ```
 
+The seam tests also need the accounting, inventory, billing and project schemas in the same
+database: `scripts/prepare_test_db.sh` builds such a database. How the DB tests get theirs is in
+[the developer guide](docs/handbook/06-developer-guide.md#database-tests--how-they-get-their-database).
+
 Integrate it into a service:
 
 ```rust

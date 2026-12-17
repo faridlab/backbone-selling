@@ -60,7 +60,50 @@ Expected: validation passes; migrations create the `selling` schema and its eigh
 run exercises the golden cases (`selling_golden_cases.rs`), the guarded-surface probes
 (`integrity_probes.rs`), and the order-to-cash conversion (`order_to_cash.rs`). The GL-posting seam
 test (`gl_posting_seam.rs`) drives the **real** accounting ledger and needs both `selling.*` and
-`accounting.*` schemas in the database.
+`accounting.*` schemas in the database; see "Database tests" below for how to prepare one.
+
+## Database tests — how they get their database
+
+Every test file under `tests/` that touches Postgres reads one variable, `DATABASE_URL`, and falls
+back to `postgresql://postgres:postgres@localhost:5433/backbone_selling` when it is unset. No test
+creates a database, applies a migration or cleans up after the run; the database must be prepared
+first. Tests write rows with fresh random ids, so one prepared database serves many runs.
+
+The database needs more than the selling schema:
+
+- the **seam tests** (`delivery_seam`, `invoice_seam`, `sale_service_mint_seam`) drive the real
+  `backbone-accounting`, `backbone-inventory`, `backbone-billing` and `backbone-project` crates
+  (dev-dependencies, at the versions `Cargo.lock` pins), which need their own schemas in the same
+  database;
+- `tenancy_posture_probe` creates and drops a login role, so the role in `DATABASE_URL` must be a
+  superuser; it signs in as that probe role on the same host, port and database;
+- `backbone-project` casts enums unqualified (`'open'::task_status`), so `project` must be on the
+  database's `search_path`;
+- the accounting migrations create audit triggers that call `auditlog.capture_data_change()`, which
+  belongs to `backbone-auditlog`. No test reads the trail, so the prepared database gets a no-op
+  stand-in.
+
+`scripts/prepare_test_db.sh` does all of it against an empty database: selling's migrations, the
+stand-in, the four sibling crates' migrations read from the cargo registry at the locked versions,
+and the `search_path`. A throwaway container is the safest target:
+
+```bash
+docker run -d --name selling-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:35433:5432 postgres:16
+export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:35433/backbone_selling
+psql postgresql://postgres:postgres@127.0.0.1:35433/postgres -c 'create database backbone_selling'
+bash scripts/prepare_test_db.sh      # needs `cargo fetch` first on a clean machine
+cargo test --tests                   # every DB test, plus the unit tests
+docker rm -f selling-pg              # drop the container when done
+```
+
+The script refuses a database that already holds the `selling` schema: drop the database and create
+it again instead of migrating twice.
+
+The generated generic read routes (`/delivery_carriers`, `/quotations`, and so on) carry the
+entity's permission guard: no `AuthContext` answers 401, one without `<entity>:read` answers 403.
+A test that probes them either expects those answers or stands an `AuthContext` in through a layer,
+as `tests/carrier_registry.rs` does. The module's own validated verbs apply no guard; the composing
+service's session guard owns that.
 
 ## Tutorial — a quotation to a posted invoice
 

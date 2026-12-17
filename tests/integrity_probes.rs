@@ -313,55 +313,84 @@ async fn line_freeze_holds_through_the_route() {
 // tests/tenancy_posture_probe.rs.)
 
 // IGT-6: accept_quotation route transitions draft/sent → accepted and refuses a double accept.
+// Two quotations, one per source state: `accepted` is one-way for `draft` (the Quotation machine
+// in schema/hooks/selling.hook.yaml has no accepted → draft transition, and the database check
+// refuses the write), so a quotation cannot be reset and reused for the second leg.
 #[tokio::test]
 async fn accept_route_moves_draft_or_sent_to_accepted() {
     let pool = pool().await;
     let m = module(&pool).await;
 
-    // Create a draft quotation.
-    let (status, created) = req_as(
-        app(&pool, &m), "POST", "/quotations",
-        Some(format!(
-            r#"{{"quotationNumber":"{}","customerId":"{}","quotationDate":"2026-07-03","taxRate":"0",
-                 "lines":[{{"itemId":"{}","quantity":"1","unitPrice":"1000"}}]}}"#,
-            uq("QUO"), uuid::Uuid::new_v4(), uuid::Uuid::new_v4(),
-        )),
-    ).await;
-    assert_eq!(status, StatusCode::CREATED, "{created}");
-    let qid: Uuid = serde_json::from_str::<serde_json::Value>(&created).unwrap()["id"].as_str().unwrap().parse().unwrap();
+    async fn create_draft(pool: &PgPool, m: &SellingModule) -> Uuid {
+        let (status, created) = req_as(
+            app(pool, m), "POST", "/quotations",
+            Some(format!(
+                r#"{{"quotationNumber":"{}","customerId":"{}","quotationDate":"2026-07-03","taxRate":"0",
+                     "lines":[{{"itemId":"{}","quantity":"1","unitPrice":"1000"}}]}}"#,
+                uq("QUO"), uuid::Uuid::new_v4(), uuid::Uuid::new_v4(),
+            )),
+        ).await;
+        assert_eq!(status, StatusCode::CREATED, "{created}");
+        serde_json::from_str::<serde_json::Value>(&created).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap()
+    }
+    async fn status_of(pool: &PgPool, id: Uuid) -> String {
+        sqlx::query_scalar("SELECT status::text FROM selling.quotations WHERE id=$1")
+            .bind(id)
+            .fetch_one(pool)
+            .await
+            .unwrap()
+    }
 
     // Happy path: accept from draft → accepted.
+    let from_draft = create_draft(&pool, &m).await;
     let (status, _) = req_as(
-        app(&pool, &m), "POST", "/quotations/accept",
-        Some(format!(r#"{{"quotationId":"{qid}"}}"#)),
-    ).await;
+        app(&pool, &m),
+        "POST",
+        "/quotations/accept",
+        Some(format!(r#"{{"quotationId":"{from_draft}"}}"#)),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
-    let st: String = sqlx::query_scalar("SELECT status::text FROM selling.quotations WHERE id=$1")
-        .bind(qid).fetch_one(&pool).await.unwrap();
-    assert_eq!(st, "accepted");
+    assert_eq!(status_of(&pool, from_draft).await, "accepted");
 
-    // Reset and test accept from sent → accepted.
-    sqlx::query("UPDATE selling.quotations SET status='draft' WHERE id=$1").bind(qid).execute(&pool).await.unwrap();
+    // Accept from sent → accepted, on a fresh quotation.
+    let from_sent = create_draft(&pool, &m).await;
     let (status, _) = req_as(
-        app(&pool, &m), "POST", "/quotations/send",
-        Some(format!(r#"{{"quotationId":"{qid}"}}"#)),
-    ).await;
+        app(&pool, &m),
+        "POST",
+        "/quotations/send",
+        Some(format!(r#"{{"quotationId":"{from_sent}"}}"#)),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
+    assert_eq!(status_of(&pool, from_sent).await, "sent");
     let (status, _) = req_as(
-        app(&pool, &m), "POST", "/quotations/accept",
-        Some(format!(r#"{{"quotationId":"{qid}"}}"#)),
-    ).await;
+        app(&pool, &m),
+        "POST",
+        "/quotations/accept",
+        Some(format!(r#"{{"quotationId":"{from_sent}"}}"#)),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
-    let st: String = sqlx::query_scalar("SELECT status::text FROM selling.quotations WHERE id=$1")
-        .bind(qid).fetch_one(&pool).await.unwrap();
-    assert_eq!(st, "accepted");
+    assert_eq!(status_of(&pool, from_sent).await, "accepted");
 
     // Refusal: accept on already-accepted → 422 invalid_transition.
     let (status, body) = req_as(
-        app(&pool, &m), "POST", "/quotations/accept",
-        Some(format!(r#"{{"quotationId":"{qid}"}}"#)),
-    ).await;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "already accepted must refuse: {body}");
+        app(&pool, &m),
+        "POST",
+        "/quotations/accept",
+        Some(format!(r#"{{"quotationId":"{from_sent}"}}"#)),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "already accepted must refuse: {body}"
+    );
     assert!(body.contains("invalid_transition") || body.contains("not_draft"));
 }
 
