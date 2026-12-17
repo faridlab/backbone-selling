@@ -22,6 +22,7 @@
 //! Requires DATABASE_URL (:5433/backbone_selling) reachable as a superuser (to mint
 //! and tear down the probe role).
 
+use sqlx::postgres::PgConnectOptions;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
@@ -29,16 +30,29 @@ use backbone_selling::application::service::selling_write_service::SellingWriteS
 
 const ROLE: &str = "selling_tenancy_probe";
 const PWD: &str = "probe";
+const DEFAULT_URL: &str = "postgresql://postgres:postgres@localhost:5433/backbone_selling";
 
 /// Role/catalog DDL serializes — two tests minting roles concurrently hit
 /// "tuple concurrently updated" in the system catalogs.
 static ROLE_DDL_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 async fn admin() -> PgPool {
-    let url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
-        "postgresql://postgres:postgres@localhost:5433/backbone_selling".to_string()
-    });
+    let url = std::env::var("DATABASE_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
     PgPool::connect(&url).await.expect("connect admin")
+}
+
+/// A pool on the same database as `admin()`, signed in as the probe role. The host, port and
+/// database come from DATABASE_URL, so the probe follows whichever database the run targets.
+async fn restricted_pool() -> PgPool {
+    let url = std::env::var("DATABASE_URL").unwrap_or_else(|_| DEFAULT_URL.to_string());
+    let options = url
+        .parse::<PgConnectOptions>()
+        .expect("parse DATABASE_URL")
+        .username(ROLE)
+        .password(PWD);
+    PgPool::connect_with(options)
+        .await
+        .expect("connect probe role")
 }
 
 /// Shed the role's grants, then drop it. Leftover grants (from a run whose teardown never
@@ -143,11 +157,7 @@ async fn plain_role_is_default_denied_until_the_decorator_composes() {
     .await
     .unwrap();
 
-    let restricted = PgPool::connect(&format!(
-        "postgresql://{ROLE}:{PWD}@localhost:5433/backbone_selling"
-    ))
-    .await
-    .expect("connect probe role");
+    let restricted = restricted_pool().await;
 
     // Bare read: zero rows — default-deny with no policy admitting the role.
     let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM selling.delivery_carriers WHERE id=$1")
@@ -252,11 +262,7 @@ async fn restricted_pool_with_ambient_scope_completes_default_denied() {
     let _ddl = ROLE_DDL_LOCK.lock().await;
     let admin = admin().await;
     bootstrap_role(&admin, &["delivery_carriers"]).await;
-    let restricted = PgPool::connect(&format!(
-        "postgresql://{ROLE}:{PWD}@localhost:5433/backbone_selling"
-    ))
-    .await
-    .expect("connect probe role");
+    let restricted = restricted_pool().await;
 
     let company = Uuid::new_v4();
     let w = SellingWriteService::new(restricted.clone());

@@ -255,6 +255,22 @@ async fn probe_app() -> axum::Router {
     ))
 }
 
+/// The composing service's authentication stack, reduced to what the generated permission guard
+/// reads: an `AuthContext` holding `permissions`.
+fn as_caller(app: axum::Router, permissions: &[&str]) -> axum::Router {
+    let permissions: Vec<String> = permissions.iter().map(|p| (*p).to_string()).collect();
+    app.layer(axum::middleware::from_fn(
+        move |mut req: axum::http::Request<axum::body::Body>, next: axum::middleware::Next| {
+            let mut ctx = backbone_auth::middleware::AuthContext::new("probe".to_string());
+            ctx.permissions = permissions.clone();
+            async move {
+                req.extensions_mut().insert(ctx);
+                next.run(req).await
+            }
+        },
+    ))
+}
+
 async fn send(
     app: axum::Router,
     method: &str,
@@ -277,8 +293,9 @@ async fn send(
 
 // C6: the registry's verbs ride the module surface end-to-end — create, list (active-only
 // default), deactivate-by-patch, duplicate refusal, set-delivery. Token-demand is not probed
-// here: the module applies no auth of its own (an internal guard would shadow the composer's
-// fence variables), so the composing service's org-session guard owns that property.
+// here: the module's own verbs apply no auth of its own (an internal guard would shadow the
+// composer's fence variables), so the composing service's org-session guard owns that property.
+// The generated generic read router is different: it carries the entity's permission guard.
 #[tokio::test]
 async fn carrier_routes_serve_the_registry() {
     let pool = pool().await;
@@ -322,9 +339,33 @@ async fn carrier_routes_serve_the_registry() {
     let list: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert!(list.as_array().unwrap().iter().any(|c| c["id"] == id.to_string()), "history stays readable");
 
-    // the generic CRUD read router for the registry is mounted at its framework path.
-    let (status, _) = send(app.clone(), "GET", "/delivery_carriers", None).await;
-    assert_eq!(status, axum::http::StatusCode::OK, "the generic read router mounts at /delivery_carriers");
+    // the generic CRUD read router for the registry is mounted at its framework path, and is
+    // permission-guarded (`delivery_carrier:read`): no caller → 401, a caller without the grant →
+    // 403, a caller with it → 200. The guarded verbs above carry no such guard (see the note on
+    // this test).
+    let (status, body) = send(app.clone(), "GET", "/delivery_carriers", None).await;
+    assert_eq!(status, axum::http::StatusCode::UNAUTHORIZED, "{body}");
+    assert!(body.contains("authentication_required"), "{body}");
+    let (status, body) = send(
+        as_caller(app.clone(), &[]),
+        "GET",
+        "/delivery_carriers",
+        None,
+    )
+    .await;
+    assert_eq!(status, axum::http::StatusCode::FORBIDDEN, "{body}");
+    let (status, body) = send(
+        as_caller(app.clone(), &["delivery_carrier:read"]),
+        "GET",
+        "/delivery_carriers",
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        axum::http::StatusCode::OK,
+        "the generic read router mounts at /delivery_carriers: {body}"
+    );
 
     // set-delivery through the route: happy path on a draft order.
     let w = SellingWriteService::new(pool.clone());

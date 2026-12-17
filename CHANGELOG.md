@@ -7,6 +7,16 @@ the date the change was applied.
 
 ## [Unreleased]
 
+### Fixed
+
+- The database tests now run green against a prepared database. `scripts/prepare_test_db.sh` builds
+  one (selling plus the accounting, inventory, billing and project schemas the seam tests need, and
+  the `search_path` project requires), and the developer guide documents how the tests get their
+  database. The tenancy probe follows `DATABASE_URL` instead of a fixed host and port. The
+  carrier-route probe expects the permission guard the generated read routes carry, and the quotation
+  accept probe no longer resets an accepted quotation to draft, a move the state machine does not
+  declare. No library code changed.
+
 ## [0.23.0] - 2026-12-10
 
 ### Changed
